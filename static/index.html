@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ATELIER — AI Wardrobe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f6f2;
+      --surface: #ffffff;
+      --studio: #f1ede6;
+      --studio-hover: #e9e3d9;
+      --ink: #171614;
+      --ink-soft: #4c4842;
+      --muted: #827c73;
+      --border: #e8e2d9;
+      --border-strong: #d5cdc0;
+      --accent: #8b6c46;
+      --accent-soft: #f5efe7;
+      --success: #1e6b50;
+      --success-soft: #ebf6f1;
+      --warning: #945814;
+      --warning-soft: #fdf5e8;
+      --danger: #a82e2e;
+      --danger-soft: #fceeec;
+      --radius-sm: 12px;
+      --radius: 18px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 10px rgba(23, 22, 20, 0.035);
+      --shadow: 0 12px 32px rgba(23, 22, 20, 0.06);
+      --font-display: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: light; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 246, 242, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover { color: var(--ink); background: var(--studio); }
+    .nav-link[aria-selected="true"] { background: var(--ink); color: #fff; }
+    .nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .header-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    .header-meta strong { color: var(--ink); text-transform: capitalize; }
+
+    .tone-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c8a986;
+      flex-shrink: 0;
+    }
+    .tone-dot[data-tone="warm"] { background: #d4a373; }
+    .tone-dot[data-tone="cool"] { background: #c5a3b8; }
+    .tone-dot[data-tone="neutral"] { background: #b8b2a8; }
+
+    /* Mobile Native-Style Bottom Tab Bar */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .mnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      min-height: 46px;
+      justify-content: center;
+    }
+
+    .mnav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .mnav-btn[aria-selected="true"] { color: var(--ink); background: var(--studio); }
+
+    @media (max-width: 768px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: grid; }
+      .header-shape-text { display: none; }
+    }
+
+    /* Main Content Container */
+    main.shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 88px;
+    }
+
+    @media (max-width: 768px) {
+      main.shell { padding: 18px 16px 104px; }
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .tab-panel.active { animation: none; } }
+
+    /* Calm Page Headers */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4vw, 2.3rem);
+      font-weight: 600;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .page-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 4px 0 0;
+    }
+
+    /* Segmented Pill Control */
+    .segmented {
+      display: inline-flex;
+      background: var(--studio);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Clean Card Surface */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card { margin-top: 18px; }
+
+    @media (max-width: 600px) {
+      .card { padding: 16px; border-radius: var(--radius); }
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .card-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 20px;
+      min-height: 42px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #2d2b27; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--ink); }
+    .btn-outline:hover:not(:disabled) { background: var(--studio); }
+    .btn-ghost { background: transparent; color: var(--ink-soft); padding: 8px 12px; min-height: 36px; }
+    .btn-ghost:hover:not(:disabled) { background: var(--studio); color: var(--ink); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 7px 14px; min-height: 34px; font-size: 0.78rem; }
+
+    /* Inputs & Progressive Disclosure (<details>) */
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) { .field-grid { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      cursor: pointer;
+      accent-color: var(--ink);
+    }
+
+    details.clean-disclosure {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    details.clean-disclosure > summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    details.clean-disclosure > summary::-webkit-details-marker { display: none; }
+    details.clean-disclosure > summary:hover { color: var(--ink); }
+    details.clean-disclosure[open] > summary { color: var(--ink); margin-bottom: 12px; }
+
+    /* Pills & Badges (Minimal, restrained) */
+    .pill-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-transform: capitalize;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .pill-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--studio);
+      color: var(--ink-soft);
+      text-transform: capitalize;
+    }
+    .badge-ink { background: var(--ink); color: #fff; }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(23, 22, 20, 0.2);
+      flex-shrink: 0;
+    }
+
+    /* Unified Hero Command Bar (Style Tab) */
+    .hero-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-input-row input[type="text"] {
+      flex: 1;
+      border-radius: 999px;
+      background: var(--studio);
+      border-color: transparent;
+      padding: 12px 18px;
+    }
+
+    .hero-input-row input[type="text"]:focus {
+      background: var(--surface);
+      border-color: var(--ink);
+    }
+
+    @media (max-width: 600px) {
+      .hero-input-row { flex-direction: column; align-items: stretch; }
+      .hero-input-row .btn { width: 100%; }
+    }
+
+    .notice-bar {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Clean Outfit Look Card */
+    .look-stack { display: flex; flex-direction: column; gap: 18px; }
+
+    article.look-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 600px) {
+      article.look-card { padding: 16px; border-radius: var(--radius); }
+    }
+
+    .look-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .look-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .look-heading {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 2px 0 0;
+      text-transform: capitalize;
+      line-height: 1.1;
+    }
+
+    .look-score {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .look-score strong {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .look-score span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Horizontal-friendly Flat-Lay Strip */
+    .flatlay-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .flatlay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .piece-tile {
+      background: var(--studio);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .piece-stage {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+      background: var(--studio);
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-align: center;
+    }
+
+    .piece-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .piece-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .piece-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: capitalize;
+    }
+
+    .look-summary {
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      margin: 14px 0 0;
+    }
+
+    .look-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meter-row { margin-bottom: 8px; }
+    .meter-label { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 3px; }
+    .meter-track { height: 5px; background: var(--studio); border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; background: var(--ink); border-radius: 999px; }
+
+    .notes-list { margin: 8px 0 0; padding-left: 16px; font-size: 0.82rem; color: var(--ink-soft); }
+    .notes-list li { margin-bottom: 4px; }
+
+    /* Custom Mix & Match Grid */
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .canvas-slot {
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      background: var(--studio);
+      padding: 10px;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .canvas-slot.filled { border-style: solid; border-color: var(--border-strong); background: var(--surface); }
+    .canvas-slot.locked { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(139, 108, 70, 0.16); }
+
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pin-btn {
+      border: 1px solid var(--border);
+      background: var(--studio);
+      color: var(--ink-soft);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pin-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .canvas-thumb {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--studio);
+      border-radius: 8px;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .canvas-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 10px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    label.choice-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      cursor: pointer;
+    }
+
+    label.choice-card:has(> input:checked) { border-color: var(--ink); }
+    label.choice-card > input { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; accent-color: var(--ink); }
+
+    /* Clean Boutique Closet Grid */
+    .closet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .closet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+
+    article.garment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .garment-stage {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: var(--studio);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .garment-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .garment-status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+    }
+
+    .garment-info {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .garment-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin: 0;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .garment-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--studio);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--ink); background: var(--studio-hover); }
+    .dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .dropzone-preview { margin-top: 12px; display: none; justify-content: center; }
+    .dropzone-preview.has-img { display: flex; }
+    .dropzone-preview img { max-height: 170px; max-width: 100%; border-radius: 10px; object-fit: contain; background: var(--surface); padding: 4px; }
+
+    /* Body & Insights */
+    .body-stage {
+      background: var(--studio);
+      border-radius: var(--radius);
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.84rem;
+    }
+    .body-stage img { max-height: 380px; max-width: 100%; border-radius: 10px; object-fit: contain; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    .kpi { background: var(--studio); border-radius: 12px; padding: 10px 12px; }
+    .kpi-k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .kpi-v { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; text-transform: capitalize; }
+
+    .dna-stack { display: flex; flex-direction: column; gap: 12px; }
+    article.dna-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .upgrade-box {
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .diff-row {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--studio);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state h3 { font-family: var(--font-display); font-size: 1.4rem; color: var(--ink); margin: 0 0 6px; }
+    .empty-state p { font-size: 0.86rem; margin: 0 auto 14px; max-width: 44ch; }
+
+    .scan-progress {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .scan-progress.active { display: flex; }
+    .spinner { width: 15px; height: 15px; border: 2px solid rgba(139, 108, 70, 0.25); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Native Modal <dialog> (Modern Web Guidance) */
+    dialog.studio-dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      width: min(680px, calc(100vw - 24px));
+      max-height: calc(100dvh - 32px);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(23, 22, 20, 0.22);
+    }
+
+    dialog.studio-dialog.compact { width: min(420px, calc(100vw - 24px)); }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(23, 22, 20, 0.42);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dialog-head h1 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 600; margin: 0; }
+    .dialog-body { padding: 18px 22px; overflow-y: auto; max-height: calc(100dvh - 180px); }
+    .dialog-foot { padding: 14px 22px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Accessible Popover Toast (Modern Web Guidance) */
+    [popover].studio-toast {
+      position: fixed;
+      inset: auto 18px 18px auto;
+      margin: 0;
+      border: none;
+      border-radius: 14px;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 14px 12px 16px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      max-width: min(360px, calc(100vw - 32px));
+      box-shadow: 0 14px 32px rgba(23, 22, 20, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease, display 0.18s ease, overlay 0.18s ease;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (max-width: 768px) {
+      [popover].studio-toast { inset: auto 16px 76px 16px; max-width: none; }
+    }
+
+    [popover].studio-toast:is(:popover-open, .\:popover-open) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    [popover].studio-toast.success { background: var(--success); }
+    [popover].studio-toast.error { background: var(--danger); }
+
+    .toast-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="wordmark">ATELIER</h1>
+
+      <nav class="desktop-nav" role="tablist" aria-label="Main navigation">
+        <button type="button" class="nav-link" role="tab" aria-selected="true" data-tab="style">Style</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="closet">Closet</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="body">Body</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="insights">Insights</button>
+      </nav>
+
+      <button type="button" class="header-meta" id="btn-header-profile" title="View Body & Closet status">
+        <span class="tone-dot" id="pill-tone-dot" data-tone="neutral"></span>
+        <span class="header-shape-text"><strong id="pill-body">loading</strong> · </span>
+        <span><strong id="pill-ready">0</strong> ready</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ==================== TAB 1: STYLE (AUTO MIX, WEEK PLAN, CUSTOM) ==================== -->
+    <section id="tab-style" class="tab-panel active" role="tabpanel">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">Today's Styling</h2>
+          <p class="page-sub">Let AI mix &amp; match your ready closet—every piece used once before laundry.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Styling mode">
+          <button type="button" class="seg-btn active" data-stylemode="automix">Auto Mix</button>
+          <button type="button" class="seg-btn" data-stylemode="week">Week Plan</button>
+          <button type="button" class="seg-btn" data-stylemode="custom">Custom</button>
+        </div>
+      </div>
+
+      <!-- Mode 1: Zero-Input Auto Mix + Ask AI Stylist -->
+      <div id="stylemode-automix">
+        <div class="card" style="margin-bottom:20px;">
+          <form id="automix-form" class="hero-input-row">
+            <input type="text" id="stylist-prompt-input" placeholder='Optional: "Coffee date, hot weather, keep my Henley" — or leave blank for AI pick' />
+            <button type="submit" class="btn btn-primary" id="btn-auto-mix">Mix &amp; Match For Me</button>
+          </form>
+
+          <details class="clean-disclosure">
+            <summary>Optional filters (style, weather &amp; shoe rules) ▾</summary>
+            <div class="field-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="auto-style">Target Style (or Auto)</label>
+                <select id="auto-style">
+                  <option value="">Auto-pick best for my frame</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="auto-season">Weather</label>
+                <select id="auto-season">
+                  <option value="">Any weather</option>
+                  <option value="hot">Hot / Tropical</option>
+                  <option value="all-season">All-Season</option>
+                  <option value="cool">Cool / Breezy</option>
+                  <option value="cold">Cold</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+              <label class="check-row">
+                <input type="checkbox" id="auto-reuse-shoes" checked />
+                <span>Allow reusing shoes across looks (tops &amp; bottoms always single-use)</span>
+              </label>
+            </div>
+          </details>
+        </div>
+
+        <div id="automix-notice"></div>
+        <div id="automix-output" class="look-stack">
+          <div class="empty-state">
+            <h3>One Tap to Style</h3>
+            <p>Tap <strong>Mix &amp; Match For Me</strong> and AI will pick the best aesthetics for your body shape and curate unique, non-repeating outfits from your ready closet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 2: Single-Use Weekly Outfit Planner -->
+      <div id="stylemode-week" style="display:none;">
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+              <div class="segmented" id="week-days-group" role="group" aria-label="Number of days">
+                <button type="button" class="seg-btn" data-days="3">3 Days</button>
+                <button type="button" class="seg-btn active" data-days="5">5 Days</button>
+                <button type="button" class="seg-btn" data-days="7">7 Days</button>
+              </div>
+              <select id="week-season" aria-label="Weather" style="width:auto;min-width:130px;">
+                <option value="">Any weather</option>
+                <option value="hot">Hot</option>
+                <option value="all-season">All-Season</option>
+                <option value="cool">Cool</option>
+                <option value="cold">Cold</option>
+              </select>
+              <span class="badge badge-accent">1 garment = 1 wear</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-plan-week">Plan My Week</button>
+          </div>
+        </div>
+
+        <div id="week-notice"></div>
+        <div id="week-output" class="look-stack">
+          <div class="empty-state">
+            <h3>Zero-Repeat Weekly Capsule</h3>
+            <p>Generate Monday–Friday outfits automatically. Once a top, bottom, or layer is planned for one day, it won't repeat on another day.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 3: Custom Mix & Match + Lock & AI Upgrade -->
+      <div id="stylemode-custom" style="display:none;">
+        <div class="split-2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 class="card-title" style="margin:0;">Look Canvas</h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-composer">Clear</button>
+            </div>
+
+            <div class="canvas-grid" id="composer-board"></div>
+
+            <div class="field-grid" style="margin-bottom:14px;">
+              <div class="field">
+                <label for="rate-style">Style</label>
+                <select id="rate-style" class="style-select"></select>
+              </div>
+              <div class="field">
+                <label for="rate-season">Weather</label>
+                <select id="rate-season">
+                  <option value="">Any weather</option>
+                  <option value="hot">Hot</option>
+                  <option value="all-season">All-Season</option>
+                  <option value="cool">Cool</option>
+                  <option value="cold">Cold</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="btn-rate-outfit" style="flex:1;">Score</button>
+              <button type="button" class="btn btn-primary" id="btn-complete-outfit" style="flex:1;">AI Complete</button>
+              <button type="button" class="btn btn-accent" id="btn-upgrade-outfit" style="flex:1;">AI Upgrade</button>
+            </div>
+            <div id="upgrade-diff-output" style="margin-top:14px;"></div>
+            <div id="rate-output" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Ready Rack</h3>
+            <p class="card-sub">Tap pieces to try together, or tap <strong>Pin</strong> on the canvas so AI keeps them.</p>
+            <div class="pill-scroll" id="composer-cat-filter" style="margin-bottom:12px;">
+              <button type="button" class="pill-btn active" data-cat="all">All</button>
+              <button type="button" class="pill-btn" data-cat="top">Tops</button>
+              <button type="button" class="pill-btn" data-cat="bottom">Bottoms</button>
+              <button type="button" class="pill-btn" data-cat="outerwear">Outerwear</button>
+              <button type="button" class="pill-btn" data-cat="footwear">Footwear</button>
+            </div>
+            <div id="rate-selector" class="choice-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CLOSET ==================== -->
+    <section id="tab-closet" class="tab-panel" role="tabpanel">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">My Closet</h2>
+          <p class="page-sub"><span id="closet-count-sub">0 ready • 0 in laundry</span></p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-wash-all" style="display:none;">Wash All Laundry</button>
+          <button type="button" class="btn btn-primary" id="btn-open-scan">+ Scan Clothes</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+        <div class="pill-scroll" id="closet-cat-pills">
+          <button type="button" class="pill-btn active" data-cat="all">All</button>
+          <button type="button" class="pill-btn" data-cat="top">Tops</button>
+          <button type="button" class="pill-btn" data-cat="bottom">Bottoms</button>
+          <button type="button" class="pill-btn" data-cat="outerwear">Outerwear</button>
+          <button type="button" class="pill-btn" data-cat="footwear">Footwear</button>
+        </div>
+        <div class="btn-row">
+          <select id="wardrobe-filter" aria-label="Availability filter" style="width:auto;padding:7px 12px;font-size:0.8rem;">
+            <option value="all">All Status</option>
+            <option value="true">Ready Only</option>
+            <option value="false">In Laundry</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-wardrobe">Clear All</button>
+        </div>
+      </div>
+
+      <div id="wardrobe-grid" class="closet-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: BODY ==================== -->
+    <section id="tab-body" class="tab-panel" role="tabpanel">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">Body Profile</h2>
+          <p class="page-sub">Map your proportions &amp; skin undertone for tailored silhouettes.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Scan view mode">
+          <button type="button" class="seg-btn active" data-bodymode="single">Front View</button>
+          <button type="button" class="seg-btn" data-bodymode="twoview">2-View 3D</button>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <h3 class="card-title">Scan Proportions</h3>
+          <p class="card-sub">Stand upright in fitted clothes with arms slightly away (A-pose).</p>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="body-gender">Calibration</label>
+            <select id="body-gender">
+              <option value="unisex">Unisex</option>
+              <option value="male">Male Proportions</option>
+              <option value="female">Female Proportions</option>
+            </select>
+          </div>
+
+          <div class="dropzone" id="body-front-dropzone">
+            <input type="file" id="body-file" accept="image/*" />
+            <p style="font-weight:600;margin:0 0 4px;">Drop front-facing full-body photo</p>
+            <p style="font-size:0.78rem;color:var(--muted);margin:0;">JPG, PNG, or WEBP</p>
+            <div class="dropzone-preview" id="body-front-preview-wrap">
+              <img id="body-front-preview-img" alt="Front body preview" />
+            </div>
+          </div>
+
+          <div id="body-side-wrap" style="display:none;margin-top:12px;">
+            <div class="dropzone" id="body-side-dropzone">
+              <input type="file" id="body-side-file" accept="image/*" />
+              <p style="font-weight:600;margin:0 0 4px;">Drop side-profile photo</p>
+              <p style="font-size:0.78rem;color:var(--muted);margin:0;">Adds 3D elliptical depth accuracy</p>
+              <div class="dropzone-preview" id="body-side-preview-wrap">
+                <img id="body-side-preview-img" alt="Side body preview" />
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn btn-primary" id="btn-analyze-body" style="flex:1;">Analyze &amp; Save</button>
+            <button type="button" class="btn btn-outline" id="btn-preview-body">Contours</button>
+          </div>
+
+          <details class="clean-disclosure">
+            <summary>Set body shape &amp; undertone manually ▾</summary>
+            <div class="field-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="manual-body-shape">Shape</label>
+                <select id="manual-body-shape">
+                  <option value="rectangle">Rectangle</option>
+                  <option value="inverted_triangle">Inverted Triangle</option>
+                  <option value="hourglass">Hourglass</option>
+                  <option value="pear">Pear</option>
+                  <option value="apple">Apple</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="manual-skin-tone">Undertone</label>
+                <select id="manual-skin-tone">
+                  <option value="neutral">Neutral</option>
+                  <option value="warm">Warm</option>
+                  <option value="cool">Cool</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-save-manual-body">Apply Manual Profile</button>
+          </details>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 class="card-title" style="margin:0;">Your Silhouette</h3>
+            <span class="badge badge-accent" id="body-mode-badge">Front View</span>
+          </div>
+          <div class="body-stage" id="body-preview-box">Upload a full-body photo to map your silhouette.</div>
+          <div id="body-metrics-area"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: INSIGHTS (STYLE DNA & GAPS) ==================== -->
+    <section id="tab-insights" class="tab-panel" role="tabpanel">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">Style Insights</h2>
+          <p class="page-sub">Aesthetics matched to your frame, ready closet, and missing staples.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Insight section">
+          <button type="button" class="seg-btn active" data-insight="frame">For Your Frame</button>
+          <button type="button" class="seg-btn" data-insight="closet">From Closet</button>
+          <button type="button" class="seg-btn" data-insight="gaps">Gap Radar</button>
+        </div>
+      </div>
+
+      <div id="insight-frame" class="dna-stack"></div>
+      <div id="insight-closet" class="dna-stack" style="display:none;"></div>
+      <div id="insight-gaps" style="display:none;">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px;">
+              <label for="gap-style" style="font-size:0.82rem;font-weight:600;color:var(--muted);white-space:nowrap;">Check gaps for:</label>
+              <select id="gap-style" class="style-select" style="max-width:220px;"></select>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-check-gaps">Analyze Gaps</button>
+          </div>
+        </div>
+        <div id="gaps-output"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-nav" role="tablist" aria-label="Mobile navigation">
+    <button type="button" class="mnav-btn" role="tab" aria-selected="true" data-tab="style">
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+      <span>Style</span>
+    </button>
+    <button type="button" class="mnav-btn" role="tab" aria-selected="false" data-tab="closet">
+      <svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c0 1.2-2 2-2 3l-8 5.5a1 1 0 0 0 .6 1.8h14.8a1 1 0 0 0 .6-1.8L12 10"/></svg>
+      <span>Closet</span>
+    </button>
+    <button type="button" class="mnav-btn" role="tab" aria-selected="false" data-tab="body">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M7 10h10l-1.5 11h-7z"/></svg>
+      <span>Body</span>
+    </button>
+    <button type="button" class="mnav-btn" role="tab" aria-selected="false" data-tab="insights">
+      <svg viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-5"/></svg>
+      <span>Insights</span>
+    </button>
+  </nav>
+
+  <!-- Native Modal <dialog>: Scan Clothes Sheet -->
+  <dialog id="scan-dialog" class="studio-dialog" closedby="any" aria-labelledby="scan-dialog-title">
+    <div class="dialog-head">
+      <h1 id="scan-dialog-title">Scan to Closet</h1>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div class="segmented" role="group" aria-label="Scan mode">
+          <button type="button" class="seg-btn active" data-scanmode="single">Single Piece</button>
+          <button type="button" class="seg-btn" data-scanmode="multi">Full Outfit</button>
+        </div>
+        <span class="badge badge-accent">Modal L4 Hybrid AI</span>
+      </div>
+
+      <div class="dropzone" id="clothing-dropzone">
+        <input type="file" id="clothing-file" accept="image/*" />
+        <p style="font-weight:600;margin:0 0 4px;" id="scan-drop-title">Drop a single clothing photo</p>
+        <p style="font-size:0.78rem;color:var(--muted);margin:0;">Background removed automatically • CIELAB color + Qwen2.5-VL + FashionCLIP</p>
+        <div class="dropzone-preview" id="clothing-preview-wrap">
+          <img id="clothing-preview-img" alt="Clothing upload preview" />
+        </div>
+      </div>
+
+      <div class="field" id="single-name-field" style="margin-top:14px;">
+        <label for="clothing-name">Piece Name (Optional)</label>
+        <input type="text" id="clothing-name" placeholder="e.g. Heavy Bag Henley — Natural" />
+      </div>
+
+      <label class="check-row" style="margin-top:12px;">
+        <input type="checkbox" id="clothing-ready" checked />
+        <span>Ready to wear right now</span>
+      </label>
+
+      <div class="scan-progress" id="clothing-scan-progress" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="clothing-scan-status">Scanning on Modal L4 (Segment → CIELAB → Qwen2.5-VL → FashionCLIP)...</span>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <div class="btn-row" id="scan-single-actions" style="width:100%;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" id="btn-scan-clothing">Scan &amp; Review</button>
+        <button type="button" class="btn btn-primary" id="btn-scan-autosave">Quick Scan &amp; Save</button>
+      </div>
+      <div class="btn-row" id="scan-multi-actions" style="display:none;width:100%;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="btn-scan-outfit-save">Extract All Garments</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal <dialog>: Garment Inspector / Editor -->
+  <dialog id="garment-dialog" class="studio-dialog" closedby="any" aria-labelledby="garment-dialog-title">
+    <div class="dialog-head">
+      <h1 id="garment-dialog-title">Piece Details</h1>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <input type="hidden" id="edit-id" />
+      <input type="hidden" id="edit-image-url" />
+      <input type="hidden" id="edit-cutout-url" />
+      <input type="hidden" id="edit-primary-hex" />
+      <p id="clothing-confidence-text" style="font-size:0.8rem;color:var(--muted);margin:0 0 14px;"></p>
+      <div class="field-grid">
+        <div class="field"><label for="edit-name">Name</label><input type="text" id="edit-name" autofocus /></div>
+        <div class="field">
+          <label for="edit-category">Category</label>
+          <select id="edit-category">
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+            <option value="outerwear">Outerwear</option>
+            <option value="footwear">Footwear</option>
+          </select>
+        </div>
+        <div class="field"><label for="edit-type">Item Type</label><input type="text" id="edit-type" /></div>
+        <div class="field"><label for="edit-fit">Fit</label><input type="text" id="edit-fit" /></div>
+        <div class="field"><label for="edit-color">Color</label><input type="text" id="edit-color" /></div>
+        <div class="field"><label for="edit-pattern">Pattern</label><input type="text" id="edit-pattern" /></div>
+        <div class="field"><label for="edit-style">Primary Style</label><select id="edit-style" class="style-select"></select></div>
+        <div class="field"><label for="edit-secondary-styles">Secondary Styles</label><input type="text" id="edit-secondary-styles" placeholder="minimalist, casual" /></div>
+        <div class="field"><label for="edit-fabric">Fabric</label><input type="text" id="edit-fabric" /></div>
+        <div class="field">
+          <label for="edit-season">Season</label>
+          <select id="edit-season">
+            <option value="all-season">All-Season</option>
+            <option value="hot">Hot</option>
+            <option value="cool">Cool</option>
+            <option value="cold">Cold</option>
+          </select>
+        </div>
+      </div>
+      <label class="check-row" style="margin-top:14px;">
+        <input type="checkbox" id="edit-ready" checked />
+        <span>Ready to wear</span>
+      </label>
+    </div>
+    <div class="dialog-foot">
+      <form method="dialog"><button type="submit" value="cancel" class="btn btn-outline">Cancel</button></form>
+      <button type="button" class="btn btn-primary" id="btn-save-item">Save</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal <dialog>: Confirm -->
+  <dialog id="confirm-dialog" class="studio-dialog compact" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-head"><h1 id="confirm-dialog-title">Confirm</h1></div>
+    <div class="dialog-body"><p id="confirm-dialog-message" style="margin:0;color:var(--ink-soft);font-size:0.9rem;"></p></div>
+    <form method="dialog" class="dialog-foot">
+      <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger" id="confirm-dialog-ok">Confirm</button>
+    </form>
+  </dialog>
+
+  <!-- Accessible Notifications Region (Modern Web Guidance) -->
+  <div role="region" aria-label="Notifications" id="toast-region"></div>
+  <p class="sr-only">Screen reader notifications</p>
+  <div id="sr-live" class="sr-only" aria-live="polite"></div>
+
+  <script>
+    const ALL_STYLES = [
+      "casual", "minimalist", "smart casual", "old money",
+      "korean", "streetwear", "dark academia", "vintage",
+      "workwear", "preppy", "formal", "gorpcore",
+      "sporty", "bohemian", "grunge", "y2k"
+    ];
+
+    const COLOR_SWATCH_HEX = {
+      "black": "#1c1c1e", "white": "#fafafa", "off white": "#f5f2eb", "cream": "#f4ead5",
+      "ivory": "#f8f4e3", "beige": "#dbcaad", "stone": "#c6beb0", "taupe": "#918478",
+      "light grey": "#c3c6ca", "grey": "#8c9096", "charcoal": "#36393f",
+      "navy blue": "#1c2b4a", "navy": "#1c2b4a", "light blue": "#91b4d7",
+      "denim": "#5c7aa0", "blue": "#386aba", "brown": "#69442c", "dark brown": "#483022",
+      "camel": "#b98c5c", "khaki": "#b6a27a", "olive green": "#55623e", "olive": "#55623e",
+      "sage green": "#8a9a84", "forest green": "#285038", "emerald": "#18845c",
+      "green": "#34824a", "burgundy": "#732030", "red": "#be2a30", "terracotta": "#c4664a",
+      "orange": "#e1782a", "butter yellow": "#f3e194", "yellow": "#e8c640",
+      "pink": "#e498ae", "purple": "#78419b", "teal": "#248082"
+    };
+
+    let wardrobeItems = [];
+    let bodyProfile = { body_shape: "rectangle", skin_undertone: "neutral" };
+    let closetCategoryFilter = "all";
+    let composerCategoryFilter = "all";
+    let activeScanMode = "single";
+    let activeBodyMode = "single";
+    let selectedWeekDays = 5;
+    let selectedRateIds = new Set();
+    let lockedComposerIds = new Set();
+    let lastUpgradeItemIds = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Light-dismiss fallback for <dialog closedby="any">
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, dialog)) dialog.close("cancel"); });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function swatchHex(colorName, explicitHex) {
+      if (explicitHex && /^#[0-9a-f]{3,6}$/i.test(explicitHex)) return explicitHex;
+      return COLOR_SWATCH_HEX[String(colorName || "").trim().toLowerCase()] || "#9b958c";
+    }
+
+    // Accessible Popover Toast
+    let activeToastEl = null;
+    let toastTimer = null;
+    function showToast(message, type = "") {
+      if (document.querySelector("dialog[open]")) {
+        $("sr-live").textContent = message;
+        return;
+      }
+      if (typeof document.ariaNotify === "function") document.ariaNotify(message);
+      else {
+        $("sr-live").textContent = "";
+        setTimeout(() => { $("sr-live").textContent = message; }, 20);
+      }
+
+      const region = $("toast-region");
+      if (activeToastEl) { try { activeToastEl.hidePopover?.(); } catch {} activeToastEl.remove(); }
+      clearTimeout(toastTimer);
+
+      const toast = document.createElement("div");
+      toast.id = "toast-" + Date.now();
+      toast.className = "studio-toast " + type;
+      toast.setAttribute("popover", "manual");
+      toast.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="toast-close" popovertarget="${toast.id}" popovertargetaction="hide" aria-label="Dismiss">×</button>`;
+      region.appendChild(toast);
+      activeToastEl = toast;
+
+      try { toast.showPopover(); } catch { toast.classList.add(":popover-open"); }
+
+      const dismiss = () => {
+        if (toast.matches(":focus-within")) { toastTimer = setTimeout(dismiss, 1800); return; }
+        try { toast.hidePopover?.(); } catch {}
+        toast.remove();
+        if (activeToastEl === toast) activeToastEl = null;
+      };
+      toast.querySelector(".toast-close").addEventListener("click", () => { clearTimeout(toastTimer); toast.remove(); });
+      toastTimer = setTimeout(dismiss, 3200);
+    }
+
+    function confirmModal(title, message, okLabel = "Delete") {
+      return new Promise((resolve) => {
+        const dialog = $("confirm-dialog");
+        $("confirm-dialog-title").textContent = title;
+        $("confirm-dialog-message").textContent = message;
+        $("confirm-dialog-ok").textContent = okLabel;
+        dialog.returnValue = "";
+        dialog.addEventListener("close", () => {
+          const ok = dialog.returnValue === "confirm";
+          dialog.returnValue = "";
+          resolve(ok);
+        }, { once: true });
+        dialog.showModal();
+      });
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, options);
+      if (!res.ok) {
+        let msg = `Request failed (${res.status})`;
+        try {
+          const data = await res.json();
+          if (data.detail) msg = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+        } catch {}
+        throw new Error(msg);
+      }
+      return res;
+    }
+
+    function populateStyleSelects() {
+      const opts = ALL_STYLES.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      document.querySelectorAll(".style-select").forEach((sel) => { sel.innerHTML = opts; });
+      $("auto-style").innerHTML = `<option value="">Auto-pick best for my frame</option>` + opts;
+    }
+
+    // Unified Desktop + Mobile Tab Switching
+    function switchTab(tabName) {
+      document.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.tab === tabName));
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      $("tab-" + tabName).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (tabName === "insights") loadInsights();
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    $("btn-header-profile").addEventListener("click", () => switchTab("body"));
+
+    // Style sub-modes
+    document.querySelectorAll("[data-stylemode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.stylemode;
+        document.querySelectorAll("[data-stylemode]").forEach((b) => b.classList.toggle("active", b === btn));
+        $("stylemode-automix").style.display = mode === "automix" ? "block" : "none";
+        $("stylemode-week").style.display = mode === "week" ? "block" : "none";
+        $("stylemode-custom").style.display = mode === "custom" ? "block" : "none";
+        if (mode === "custom") { renderComposerBoard(); renderRateSelector(); }
+      });
+    });
+
+    // Insights sub-tabs
+    document.querySelectorAll("[data-insight]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = btn.dataset.insight;
+        document.querySelectorAll("[data-insight]").forEach((b) => b.classList.toggle("active", b === btn));
+        $("insight-frame").style.display = sec === "frame" ? "flex" : "none";
+        $("insight-closet").style.display = sec === "closet" ? "flex" : "none";
+        $("insight-gaps").style.display = sec === "gaps" ? "block" : "none";
+      });
+    });
+
+    // Week days selector
+    $("week-days-group").querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedWeekDays = Number(btn.dataset.days) || 5;
+        $("week-days-group").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // Scan & Body view toggles
+    document.querySelectorAll("[data-scanmode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeScanMode = btn.dataset.scanmode;
+        document.querySelectorAll("[data-scanmode]").forEach((b) => b.classList.toggle("active", b === btn));
+        const multi = activeScanMode === "multi";
+        $("scan-drop-title").textContent = multi ? "Drop a full-outfit photo" : "Drop a single clothing photo";
+        $("single-name-field").style.display = multi ? "none" : "block";
+        $("scan-single-actions").style.display = multi ? "none" : "flex";
+        $("scan-multi-actions").style.display = multi ? "flex" : "none";
+      });
+    });
+
+    document.querySelectorAll("[data-bodymode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeBodyMode = btn.dataset.bodymode;
+        document.querySelectorAll("[data-bodymode]").forEach((b) => b.classList.toggle("active", b === btn));
+        $("body-side-wrap").style.display = activeBodyMode === "twoview" ? "block" : "none";
+      });
+    });
+
+    // Dropzone helper
+    function wireDropzone(inputId, wrapId, imgId, zoneId) {
+      const input = $(inputId), wrap = $(wrapId), img = $(imgId), zone = $(zoneId);
+      const show = (file) => { if (!file) return; img.src = URL.createObjectURL(file); wrap.classList.add("has-img"); };
+      input.addEventListener("change", () => show(input.files[0]));
+      zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("dragover"); });
+      zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+        if (e.dataTransfer.files?.length) { input.files = e.dataTransfer.files; show(e.dataTransfer.files[0]); }
+      });
+    }
+    wireDropzone("clothing-file", "clothing-preview-wrap", "clothing-preview-img", "clothing-dropzone");
+    wireDropzone("body-file", "body-front-preview-wrap", "body-front-preview-img", "body-front-dropzone");
+    wireDropzone("body-side-file", "body-side-preview-wrap", "body-side-preview-img", "body-side-dropzone");
+
+    function updateHeaderStatus() {
+      const shape = (bodyProfile.body_shape || "rectangle").replace(/_/g, " ");
+      const tone = bodyProfile.skin_undertone || "neutral";
+      const ready = wardrobeItems.filter((it) => it.is_ready !== false).length;
+      const laundry = wardrobeItems.length - ready;
+      $("pill-body").textContent = shape;
+      $("pill-ready").textContent = String(ready);
+      $("pill-tone-dot").dataset.tone = tone;
+      $("closet-count-sub").textContent = `${ready} ready to wear · ${laundry} in laundry`;
+      $("btn-wash-all").style.display = laundry > 0 ? "inline-flex" : "none";
+    }
+
+    // ==================== CLEAN EDITORIAL LOOK CARD ====================
+    function renderLookCard(look, { kicker = "Curated Look", heading = null, quote = null } = {}) {
+      const bd = look.score_breakdown || {};
+      const details = look.outfit_item_details || {};
+      const fallback = look.outfit_items || {};
+      const ai = look.ai_signals || {};
+      const notes = look.styling_notes || look.reasons || [];
+      const tips = look.improvement_tips || [];
+      const slots = ["top", "bottom", "outerwear", "footwear"].filter((s) => details[s] || fallback[s]);
+
+      const tilesHtml = slots.map((slot) => {
+        const d = details[slot];
+        if (!d) return `<div class="piece-tile"><div class="piece-stage">${escapeHtml(fallback[slot])}</div></div>`;
+        const src = d.cutout_url || d.image_url;
+        const hex = swatchHex(d.primary_color, d.primary_hex);
+        return `
+          <div class="piece-tile">
+            <div class="piece-stage">
+              ${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(d.name)}" loading="lazy" />` : `<span>${escapeHtml(d.item_type || slot)}</span>`}
+            </div>
+            <div class="piece-name">${escapeHtml(d.name || d.item_type)}</div>
+            <div class="piece-meta"><span class="swatch" style="background:${hex}"></span>${escapeHtml(d.primary_color || slot)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const meter = (label, val, max) => {
+        const pct = Math.max(0, Math.min(100, ((Number(val) || 0) / max) * 100));
+        return `<div class="meter-row"><div class="meter-label"><span>${escapeHtml(label)}</span><span>${val ?? 0}/${max}</span></div><div class="meter-track"><div class="meter-fill" style="width:${pct}%"></div></div></div>`;
+      };
+
+      const itemIds = look.item_ids || slots.map((s) => details[s]?.id).filter((id) => id != null);
+      const wearIds = look.wear_laundry_ids || ["top", "bottom", "outerwear"].map((s) => details[s]?.id).filter((id) => id != null);
+      const leadReason = quote || (look.reasons && look.reasons[0]) || "";
+
+      return `
+        <article class="look-card">
+          <div class="look-top">
+            <div>
+              <div class="look-kicker">${escapeHtml(kicker)}</div>
+              <h3 class="look-heading">${escapeHtml(heading || look.target_style || "Styled Look")}</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                ${ai.fashionclip_visual_used ? `<span class="badge badge-accent">Visual AI ${escapeHtml(ai.visual_coherence_10)}/10</span>` : ""}
+                ${look.footwear_reused ? `<span class="badge">Shoes reused</span>` : `<span class="badge badge-success">Unique pieces</span>`}
+              </div>
+            </div>
+            <div class="look-score">
+              <strong>${escapeHtml(look.total_score ?? "—")}</strong>
+              <span>out of 100</span>
+            </div>
+          </div>
+
+          <div class="flatlay-grid">${tilesHtml}</div>
+
+          ${leadReason ? `<p class="look-summary">${escapeHtml(leadReason)}</p>` : ""}
+
+          <details class="clean-disclosure">
+            <summary>Score breakdown &amp; styling tips ▾</summary>
+            <div class="split-2" style="gap:16px;">
+              <div>
+                ${meter("Style Alignment", bd.style_match_30, 30)}
+                ${meter("Body Balance", bd.body_fit_30, 30)}
+                ${meter("Color & Undertone", bd.color_harmony_25, 25)}
+                ${meter("Pattern", bd.pattern_balance_15, 15)}
+              </div>
+              <div>
+                ${notes.length ? `<ul class="notes-list" style="margin-top:0;">${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul>` : ""}
+                ${tips.length ? `<ul class="notes-list" style="color:var(--warning);">${tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""}
+              </div>
+            </div>
+          </details>
+
+          ${itemIds.length ? `
+            <div class="look-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick='wearOutfitToday(${JSON.stringify(wearIds)})'>Wear Today (To Laundry)</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick='loadLookIntoCustom(${JSON.stringify(itemIds)}, "${escapeHtml(look.target_style || "casual")}")'>Customize</button>
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }
+
+    // Wear Today -> moves top, bottom, outerwear to Laundry (is_ready = false)
+    window.wearOutfitToday = async (ids) => {
+      if (!ids || !ids.length) return;
+      try {
+        const res = await apiFetch("/outfit/wear", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item_ids: ids, include_footwear: false }),
+        });
+        const data = await res.json();
+        showToast(`Marked ${data.laundry_item_ids.length} piece(s) worn (moved to Laundry). ${data.ready_remaining} ready left.`, "success");
+        await loadWardrobe();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+
+    window.loadLookIntoCustom = (itemIds, style) => {
+      selectedRateIds = new Set((itemIds || []).map(Number));
+      lockedComposerIds = new Set(Array.from(lockedComposerIds).filter((id) => selectedRateIds.has(id)));
+      if (style && ALL_STYLES.includes(style)) $("rate-style").value = style;
+      document.querySelector('[data-stylemode="custom"]').click();
+      renderComposerBoard();
+      renderRateSelector();
+    };
+
+    // ==================== MODE 1: AUTO MIX & ASK AI STYLIST ====================
+    $("automix-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prompt = $("stylist-prompt-input").value.trim();
+      const style = $("auto-style").value || null;
+      const season = $("auto-season").value || null;
+      const allowShoes = $("auto-reuse-shoes").checked;
+
+      const btn = $("btn-auto-mix");
+      btn.disabled = true;
+      btn.textContent = "Styling...";
+      $("automix-notice").innerHTML = "";
+
+      try {
+        if (prompt) {
+          const res = await apiFetch("/outfit/stylist-prompt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt,
+              current_item_ids: Array.from(selectedRateIds),
+              locked_item_ids: Array.from(lockedComposerIds),
+              fallback_style: style || "casual",
+              fallback_season: season,
+              top_k: 3,
+            }),
+          });
+          const data = await res.json();
+          if (data.error || !data.customized_look) {
+            $("automix-output").innerHTML = `<div class="empty-state"><h3>Not Enough Ready Pieces</h3><p>${escapeHtml(data.error || "Add at least 1 ready top & bottom in your Closet.")}</p></div>`;
+            return;
+          }
+          const intent = data.parsed_intent || {};
+          const pills = [
+            intent.target_style,
+            intent.occasion,
+            intent.season ? `${intent.season} weather` : null,
+          ].filter(Boolean).join(" · ");
+          $("automix-notice").innerHTML = `<div class="notice-bar"><span><strong>AI Understood:</strong> ${escapeHtml(pills)}</span></div>`;
+          $("automix-output").innerHTML = renderLookCard(data.customized_look, {
+            kicker: "AI Stylist Pick",
+            heading: data.customized_look.target_style,
+            quote: data.stylist_message,
+          });
+        } else {
+          const res = await apiFetch("/outfit/auto-mix", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ count: 3, style, season, allow_footwear_reuse: allowShoes }),
+          });
+          const data = await res.json();
+          if (data.error || !data.outfits?.length) {
+            $("automix-output").innerHTML = `<div class="empty-state"><h3>Not Enough Ready Pieces</h3><p>${escapeHtml(data.error || "Add ready tops & bottoms or wash laundry items.")}</p></div>`;
+            return;
+          }
+          if (data.shortfall_note) {
+            $("automix-notice").innerHTML = `<div class="notice-bar"><span>${escapeHtml(data.shortfall_note)}</span></div>`;
+          }
+          $("automix-output").innerHTML = data.outfits.map((look, i) =>
+            renderLookCard(look, { kicker: `Unique Look 0${i + 1}`, heading: look.target_style })
+          ).join("");
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Mix & Match For Me";
+      }
+    });
+
+    // ==================== MODE 2: WEEKLY PLANNER ====================
+    $("btn-plan-week").addEventListener("click", async () => {
+      const season = $("week-season").value || null;
+      const btn = $("btn-plan-week");
+      btn.disabled = true;
+      btn.textContent = "Planning...";
+      $("week-notice").innerHTML = "";
+      try {
+        const res = await apiFetch("/outfit/weekly-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ days: selectedWeekDays, season, allow_footwear_reuse: true }),
+        });
+        const data = await res.json();
+        if (data.error || !data.schedule?.length) {
+          $("week-output").innerHTML = `<div class="empty-state"><h3>Not Enough Ready Pieces</h3><p>${escapeHtml(data.error || "Add ready tops and bottoms in your Closet first.")}</p></div>`;
+          return;
+        }
+        if (data.shortfall_note) {
+          $("week-notice").innerHTML = `<div class="notice-bar"><span>${escapeHtml(data.shortfall_note)}</span></div>`;
+        } else {
+          $("week-notice").innerHTML = `<div class="notice-bar"><span>Planned <strong>${data.planned_days} unique days</strong> — zero repeated tops, bottoms, or outer layers.</span></div>`;
+        }
+        $("week-output").innerHTML = data.schedule.map((entry) =>
+          renderLookCard(entry.outfit, {
+            kicker: `${entry.day_label} · ${entry.style}`,
+            heading: `${entry.day_label}'s Look`,
+          })
+        ).join("");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Plan My Week";
+      }
+    });
+
+    // ==================== MODE 3: CUSTOM MIX & MATCH ====================
+    $("composer-cat-filter").querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        composerCategoryFilter = btn.dataset.cat;
+        $("composer-cat-filter").querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderRateSelector();
+      });
+    });
+
+    $("btn-clear-composer").addEventListener("click", () => {
+      selectedRateIds.clear();
+      lockedComposerIds.clear();
+      $("rate-output").innerHTML = "";
+      $("upgrade-diff-output").innerHTML = "";
+      renderComposerBoard();
+      renderRateSelector();
+    });
+
+    function renderComposerBoard() {
+      const board = $("composer-board");
+      const chosen = wardrobeItems.filter((it) => selectedRateIds.has(it.id));
+      board.innerHTML = ["top", "bottom", "outerwear", "footwear"].map((slot) => {
+        const it = chosen.find((x) => String(x.main_category || "").toLowerCase() === slot);
+        if (!it) {
+          return `<div class="canvas-slot"><div class="slot-head"><span>${slot}</span></div><div style="font-size:0.76rem;color:var(--muted);text-align:center;margin:auto 0;">Empty</div></div>`;
+        }
+        const src = it.cutout_url || it.image_url;
+        const locked = lockedComposerIds.has(it.id);
+        return `
+          <div class="canvas-slot filled ${locked ? "locked" : ""}">
+            <div class="slot-head">
+              <span>${slot}</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="pin-btn ${locked ? "active" : ""}" onclick="toggleLockId(${it.id})">${locked ? "Pinned" : "Pin"}</button>
+                <button type="button" class="pin-btn" onclick="toggleRateId(${it.id}, false)" aria-label="Remove">✕</button>
+              </div>
+            </div>
+            <div class="canvas-thumb">${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(it.name || it.item_type)}" />` : escapeHtml(it.item_type)}</div>
+            <div class="piece-name">${escapeHtml(it.name || it.item_type)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRateSelector() {
+      const box = $("rate-selector");
+      const readyOnly = wardrobeItems.filter((it) => it.is_ready !== false);
+      const items = composerCategoryFilter === "all"
+        ? readyOnly
+        : readyOnly.filter((it) => String(it.main_category || "").toLowerCase() === composerCategoryFilter);
+
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:20px;"><p style="margin:0;">No ready pieces here.</p></div>`;
+        return;
+      }
+      box.innerHTML = items.map((it) => {
+        const checked = selectedRateIds.has(it.id) ? "checked" : "";
+        const src = it.cutout_url || it.image_url;
+        return `
+          <label class="choice-card">
+            <input type="checkbox" ${checked} onchange="toggleRateId(${it.id}, this.checked)" />
+            <div class="piece-stage">${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(it.name || it.item_type)}" loading="lazy" />` : escapeHtml(it.item_type)}</div>
+            <div class="piece-name">${escapeHtml(it.name || it.item_type)}</div>
+          </label>
+        `;
+      }).join("");
+    }
+
+    window.toggleRateId = (id, checked) => {
+      if (checked) selectedRateIds.add(id);
+      else { selectedRateIds.delete(id); lockedComposerIds.delete(id); }
+      renderComposerBoard();
+      renderRateSelector();
+    };
+
+    window.toggleLockId = (id) => {
+      if (lockedComposerIds.has(id)) lockedComposerIds.delete(id);
+      else lockedComposerIds.add(id);
+      renderComposerBoard();
+    };
+
+    $("btn-rate-outfit").addEventListener("click", async () => {
+      const ids = Array.from(selectedRateIds);
+      if (!ids.length) return showToast("Pick at least a top and bottom first.", "error");
+      $("upgrade-diff-output").innerHTML = "";
+      try {
+        const res = await apiFetch("/outfit/rate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item_ids: ids, style: $("rate-style").value, season: $("rate-season").value || null }),
+        });
+        const data = await res.json();
+        if (data.rating?.error) return showToast(data.rating.error, "error");
+        $("rate-output").innerHTML = renderLookCard(data.rating, { kicker: "Custom Score", heading: data.rating.target_style });
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    $("btn-complete-outfit").addEventListener("click", async () => {
+      const locked = lockedComposerIds.size ? Array.from(lockedComposerIds) : Array.from(selectedRateIds);
+      $("upgrade-diff-output").innerHTML = "";
+      try {
+        const res = await apiFetch("/outfit/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ locked_item_ids: locked, style: $("rate-style").value, season: $("rate-season").value || null }),
+        });
+        const data = await res.json();
+        if (data.error || !data.best_look) return showToast(data.error || "Could not complete.", "error");
+        selectedRateIds = new Set(data.best_look.item_ids || []);
+        renderComposerBoard();
+        renderRateSelector();
+        $("rate-output").innerHTML = renderLookCard(data.best_look, { kicker: "AI Completed", heading: data.best_look.target_style });
+        showToast(`Look completed (${data.best_look.total_score}/100).`, "success");
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    $("btn-upgrade-outfit").addEventListener("click", async () => {
+      const ids = Array.from(selectedRateIds);
+      if (!ids.length) return showToast("Place at least 1 piece on the canvas first.", "error");
+      try {
+        const res = await apiFetch("/outfit/optimize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            current_item_ids: ids,
+            locked_item_ids: Array.from(lockedComposerIds),
+            style: $("rate-style").value,
+            season: $("rate-season").value || null,
+          }),
+        });
+        const data = await res.json();
+        if (data.error || !data.after) return showToast(data.error || "Could not optimize.", "error");
+        lastUpgradeItemIds = data.after.item_ids || [];
+        const badge = data.already_optimal
+          ? `<span class="badge badge-success">Already Optimal</span>`
+          : (data.score_delta != null ? `<span class="badge badge-success">${data.before.total_score} → ${data.after.total_score} (+${data.score_delta})</span>` : "");
+
+        $("upgrade-diff-output").innerHTML = `
+          <div class="upgrade-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.88rem;">${escapeHtml(data.summary)}</strong>
+              ${badge}
+            </div>
+            ${(data.changes || []).map((c) => `<div class="diff-row"><span class="badge badge-ink">${escapeHtml(c.action)} ${escapeHtml(c.slot)}</span><span>${escapeHtml(c.why)}</span></div>`).join("")}
+            ${!data.already_optimal ? `<div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" onclick="loadLookIntoCustom(lastUpgradeItemIds, '${escapeHtml(data.target_style)}')">Apply Upgrade</button></div>` : ""}
+          </div>
+        `;
+        $("rate-output").innerHTML = renderLookCard(data.after, { kicker: "Upgraded Look", heading: data.after.target_style });
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    // ==================== CLOSET & SCAN DIALOG ====================
+    $("btn-open-scan").addEventListener("click", () => $("scan-dialog").showModal());
+
+    $("closet-cat-pills").querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        closetCategoryFilter = btn.dataset.cat;
+        $("closet-cat-pills").querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderWardrobeGrid();
+      });
+    });
+
+    $("wardrobe-filter").addEventListener("change", loadWardrobe);
+
+    $("btn-wash-all").addEventListener("click", async () => {
+      const laundry = wardrobeItems.filter((it) => it.is_ready === false);
+      try {
+        await Promise.all(laundry.map((it) =>
+          apiFetch(`/mock/wardrobe/${it.id}/ready`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_ready: true }),
+          })
+        ));
+        showToast(`All ${laundry.length} laundry item(s) marked ready to wear!`, "success");
+        await loadWardrobe();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    $("btn-clear-wardrobe").addEventListener("click", async () => {
+      if (!(await confirmModal("Clear Closet?", "Remove all pieces and photos from your closet?", "Clear"))) return;
+      try {
+        await apiFetch("/mock/wardrobe", { method: "DELETE" });
+        selectedRateIds.clear();
+        lockedComposerIds.clear();
+        showToast("Closet cleared.", "success");
+        await loadWardrobe();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function scanClothing(autoSave) {
+      const file = $("clothing-file").files[0];
+      if (!file) return showToast("Choose a clothing photo first.", "error");
+      const fd = new FormData();
+      fd.append("file", file);
+      const params = new URLSearchParams({ auto_save: String(autoSave), is_ready: String($("clothing-ready").checked) });
+      const name = $("clothing-name").value.trim();
+      if (name) params.set("name", name);
+
+      $("clothing-scan-progress").classList.add("active");
+      $("btn-scan-clothing").disabled = true;
+      $("btn-scan-autosave").disabled = true;
+      try {
+        const res = await apiFetch(`/clothing/analyze?${params.toString()}`, { method: "POST", body: fd });
+        const data = await res.json();
+        $("scan-dialog").close("done");
+        if (autoSave) {
+          showToast(`Saved '${data.item.name || data.item.item_type}'.`, "success");
+          await loadWardrobe();
+        } else {
+          const ex = data.extracted;
+          openGarmentDialog({ ...ex, name: name || "" }, `Confidence: Category ${ex.confidence?.category ?? "-"}% · Color ${ex.confidence?.color ?? "-"}%`);
+        }
+      } catch (err) { showToast(err.message, "error"); }
+      finally {
+        $("clothing-scan-progress").classList.remove("active");
+        $("btn-scan-clothing").disabled = false;
+        $("btn-scan-autosave").disabled = false;
+      }
+    }
+
+    $("btn-scan-clothing").addEventListener("click", () => scanClothing(false));
+    $("btn-scan-autosave").addEventListener("click", () => scanClothing(true));
+    $("btn-scan-outfit-save").addEventListener("click", async () => {
+      const file = $("clothing-file").files[0];
+      if (!file) return showToast("Choose an outfit photo first.", "error");
+      const fd = new FormData();
+      fd.append("file", file);
+      $("clothing-scan-progress").classList.add("active");
+      $("btn-scan-outfit-save").disabled = true;
+      try {
+        const res = await apiFetch(`/clothing/analyze-outfit?auto_save=true&is_ready=${$("clothing-ready").checked}`, { method: "POST", body: fd });
+        const data = await res.json();
+        $("scan-dialog").close("done");
+        showToast(`Extracted ${data.item_count} piece(s) to your closet.`, "success");
+        await loadWardrobe();
+      } catch (err) { showToast(err.message, "error"); }
+      finally {
+        $("clothing-scan-progress").classList.remove("active");
+        $("btn-scan-outfit-save").disabled = false;
+      }
+    });
+
+    function openGarmentDialog(item, subtitle = "") {
+      $("garment-dialog-title").textContent = item.id ? `Edit Piece #${item.id}` : "Review Piece";
+      $("clothing-confidence-text").textContent = subtitle;
+      $("edit-id").value = item.id ?? "";
+      $("edit-image-url").value = item.image_url ?? "";
+      $("edit-cutout-url").value = item.cutout_url ?? "";
+      $("edit-primary-hex").value = item.primary_hex ?? "";
+      $("edit-name").value = item.name ?? "";
+      $("edit-category").value = item.main_category || "top";
+      $("edit-type").value = item.item_type || "";
+      $("edit-fit").value = item.fit_silhouette || "regular fit";
+      $("edit-color").value = item.primary_color || "grey";
+      $("edit-pattern").value = item.pattern || "solid";
+      $("edit-style").value = ALL_STYLES.includes(item.style) ? item.style : "casual";
+      $("edit-secondary-styles").value = Array.isArray(item.secondary_styles) ? item.secondary_styles.join(", ") : "";
+      $("edit-fabric").value = item.fabric || "";
+      $("edit-season").value = item.season || "all-season";
+      $("edit-ready").checked = item.is_ready !== false;
+      $("garment-dialog").showModal();
+    }
+
+    $("btn-save-item").addEventListener("click", async () => {
+      const idVal = $("edit-id").value.trim();
+      const payload = {
+        id: idVal ? Number(idVal) : null,
+        name: $("edit-name").value.trim() || null,
+        main_category: $("edit-category").value,
+        item_type: $("edit-type").value.trim() || "item",
+        fit_silhouette: $("edit-fit").value.trim() || "regular fit",
+        pattern: $("edit-pattern").value.trim() || "solid",
+        style: $("edit-style").value,
+        secondary_styles: $("edit-secondary-styles").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
+        primary_color: $("edit-color").value.trim() || "grey",
+        primary_hex: $("edit-primary-hex").value.trim() || null,
+        fabric: $("edit-fabric").value.trim() || null,
+        season: $("edit-season").value,
+        is_ready: $("edit-ready").checked,
+        image_url: $("edit-image-url").value.trim() || null,
+        cutout_url: $("edit-cutout-url").value.trim() || null,
+      };
+      try {
+        await apiFetch("/mock/wardrobe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        $("garment-dialog").close("saved");
+        showToast("Saved to closet.", "success");
+        await loadWardrobe();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function loadWardrobe() {
+      const filter = $("wardrobe-filter").value;
+      const res = await apiFetch(filter === "all" ? "/mock/wardrobe" : `/mock/wardrobe?only_ready=${filter}`);
+      const data = await res.json();
+      wardrobeItems = data.items || [];
+      if (filter === "all") updateHeaderStatus();
+      renderWardrobeGrid();
+      renderComposerBoard();
+      renderRateSelector();
+    }
+
+    function renderWardrobeGrid() {
+      const grid = $("wardrobe-grid");
+      const list = closetCategoryFilter === "all"
+        ? wardrobeItems
+        : wardrobeItems.filter((it) => String(it.main_category || "").toLowerCase() === closetCategoryFilter);
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>Closet Is Empty</h3><p>Tap <strong>+ Scan Clothes</strong> to add garments with studio cutouts and AI tagging.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((it) => {
+        const title = it.name || it.item_type || "Piece";
+        const ready = it.is_ready !== false;
+        const src = it.cutout_url || it.image_url;
+        const hex = swatchHex(it.primary_color, it.primary_hex);
+        return `
+          <article class="garment-card">
+            <div class="garment-stage">
+              <span class="badge garment-status-pill ${ready ? "badge-success" : "badge-warning"}">${ready ? "Ready" : "Laundry"}</span>
+              ${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(title)}" loading="lazy" />` : `<span>No image</span>`}
+            </div>
+            <div class="garment-info">
+              <h3 class="garment-title">${escapeHtml(title)}</h3>
+              <div class="piece-meta"><span class="swatch" style="background:${hex}"></span>${escapeHtml(it.primary_color)} · ${escapeHtml(it.style)}</div>
+              <footer class="garment-foot">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="toggleReady(${it.id}, ${!ready})">${ready ? "To Laundry" : "Washed"}</button>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="editWardrobeItem(${it.id})">Edit</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="deleteItem(${it.id})" aria-label="Delete">✕</button>
+                </div>
+              </footer>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.toggleReady = async (id, nextState) => {
+      try {
+        await apiFetch(`/mock/wardrobe/${id}/ready`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ is_ready: nextState }) });
+        showToast(nextState ? "Marked ready to wear." : "Moved to laundry.", "success");
+        await loadWardrobe();
+      } catch (err) { showToast(err.message, "error"); }
+    };
+
+    window.editWardrobeItem = (id) => {
+      const it = wardrobeItems.find((x) => x.id === id);
+      if (it) openGarmentDialog(it);
+    };
+
+    window.deleteItem = async (id) => {
+      if (!(await confirmModal("Remove Piece?", "Remove this garment from your closet?", "Remove"))) return;
+      try {
+        await apiFetch(`/mock/wardrobe/${id}`, { method: "DELETE" });
+        selectedRateIds.delete(id);
+        lockedComposerIds.delete(id);
+        await loadWardrobe();
+      } catch (err) { showToast(err.message, "error"); }
+    };
+
+    // ==================== BODY PROFILE ====================
+    function renderBodyProfile() {
+      $("manual-body-shape").value = bodyProfile.body_shape || "rectangle";
+      $("manual-skin-tone").value = bodyProfile.skin_undertone || "neutral";
+      $("body-mode-badge").textContent = bodyProfile.measurement_mode === "two_view_3d_ellipse" ? "2-View 3D" : "Front View";
+
+      const box = $("body-preview-box");
+      const src = bodyProfile.preview_image_url || bodyProfile.image_url;
+      if (src) {
+        box.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = `${src}?t=${Date.now()}`;
+        img.alt = "Body silhouette";
+        img.onerror = () => { box.textContent = "Upload a fresh full-body photo to map contours."; };
+        box.appendChild(img);
+      } else {
+        box.textContent = "Upload a full-body photo to map your silhouette.";
+      }
+
+      const bySlot = bodyProfile.recommended_fits_by_slot;
+      const palette = bodyProfile.recommended_color_palette || [];
+      $("body-metrics-area").innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-k">Shape</div><div class="kpi-v">${escapeHtml((bodyProfile.body_shape || "-").replace(/_/g, " "))}</div></div>
+          <div class="kpi"><div class="kpi-k">Shoulder/Hip</div><div class="kpi-v">${escapeHtml(bodyProfile.shoulder_to_hip ?? "—")}</div></div>
+          <div class="kpi"><div class="kpi-k">Waist/Hip</div><div class="kpi-v">${escapeHtml(bodyProfile.waist_to_hip ?? "—")}</div></div>
+        </div>
+        ${bySlot ? `
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+            <span class="badge badge-ink">Tops: ${escapeHtml((bySlot.top || []).slice(0, 2).join(", "))}</span>
+            <span class="badge badge-accent">Bottoms: ${escapeHtml((bySlot.bottom || []).slice(0, 2).join(", "))}</span>
+          </div>
+        ` : ""}
+        ${palette.length ? `
+          <div style="margin-top:14px;">
+            <div class="kpi-k" style="margin-bottom:6px;">Flattering Palette (${escapeHtml(bodyProfile.skin_undertone || "neutral")})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${palette.map((c) => `<span class="badge"><span class="swatch" style="background:${swatchHex(c)}"></span>${escapeHtml(c)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    async function loadBodyProfile() {
+      const res = await apiFetch("/mock/body-profile");
+      const data = await res.json();
+      bodyProfile = data.body_profile || { body_shape: "rectangle", skin_undertone: "neutral" };
+      updateHeaderStatus();
+      renderBodyProfile();
+    }
+
+    $("btn-analyze-body").addEventListener("click", async () => {
+      const frontFile = $("body-file").files[0];
+      if (!frontFile) return showToast("Upload a front-facing photo first.", "error");
+      const gender = $("body-gender").value;
+      const btn = $("btn-analyze-body");
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+      try {
+        let res;
+        if (activeBodyMode === "twoview") {
+          const sideFile = $("body-side-file").files[0];
+          if (!sideFile) return showToast("Upload a side-profile photo too.", "error");
+          const fd = new FormData();
+          fd.append("front_file", frontFile);
+          fd.append("side_file", sideFile);
+          res = await apiFetch(`/body/analyze-two-view?auto_save=true&gender=${encodeURIComponent(gender)}`, { method: "POST", body: fd });
+        } else {
+          const fd = new FormData();
+          fd.append("file", frontFile);
+          res = await apiFetch(`/body/analyze?auto_save=true&gender=${encodeURIComponent(gender)}`, { method: "POST", body: fd });
+        }
+        const data = await res.json();
+        bodyProfile = data.body_profile;
+        updateHeaderStatus();
+        renderBodyProfile();
+        showToast("Body profile saved.", "success");
+      } catch (err) { showToast(err.message, "error"); }
+      finally { btn.disabled = false; btn.textContent = "Analyze & Save"; }
+    });
+
+    $("btn-preview-body").addEventListener("click", async () => {
+      const file = $("body-file").files[0];
+      if (!file) return showToast("Upload a front photo first.", "error");
+      const fd = new FormData();
+      fd.append("file", file);
+      try {
+        const res = await apiFetch("/body/analyze-preview", { method: "POST", body: fd });
+        const url = URL.createObjectURL(await res.blob());
+        $("body-preview-box").innerHTML = `<img src="${url}" alt="Body contours" />`;
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    $("btn-save-manual-body").addEventListener("click", async () => {
+      try {
+        const res = await apiFetch("/mock/body-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...bodyProfile, body_shape: $("manual-body-shape").value, skin_undertone: $("manual-skin-tone").value }),
+        });
+        bodyProfile = (await res.json()).body_profile;
+        updateHeaderStatus();
+        renderBodyProfile();
+        showToast("Profile updated.", "success");
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    // ==================== INSIGHTS ====================
+    async function loadInsights() {
+      try {
+        const [bodyRes, closetRes] = await Promise.all([
+          apiFetch("/style/recommend-by-body?top_k=6").then((r) => r.json()),
+          apiFetch("/style/from-wardrobe?top_k=6").then((r) => r.json()),
+        ]);
+
+        const topStyles = bodyRes.top_styles || [];
+        $("insight-frame").innerHTML = topStyles.map((st) => `
+          <article class="dna-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-family:var(--font-display);font-size:1.3rem;text-transform:capitalize;">${escapeHtml(st.style)}</strong>
+              <span class="badge badge-ink">${escapeHtml(st.compatibility_score)} pts</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--ink-soft);">Top: ${escapeHtml(st.recommended_fits?.top || "")} · Bottom: ${escapeHtml(st.recommended_fits?.bottom || "")}</div>
+          </article>
+        `).join("") || `<div class="empty-state"><p style="margin:0;">No frame data yet.</p></div>`;
+
+        const closetStyles = closetRes.styles || [];
+        $("insight-closet").innerHTML = closetStyles.length
+          ? closetStyles.map((st) => `
+              <article class="dna-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong style="font-family:var(--font-display);font-size:1.3rem;text-transform:capitalize;">${escapeHtml(st.style)}</strong>
+                  <div style="display:flex;gap:6px;">
+                    <span class="badge ${st.readiness_status === "ready_to_wear" ? "badge-success" : "badge-warning"}">${escapeHtml((st.readiness_status || "").replace(/_/g, " "))}</span>
+                    <span class="badge badge-ink">${escapeHtml(st.best_score)}/100</span>
+                  </div>
+                </div>
+              </article>
+            `).join("")
+          : `<div class="empty-state"><p style="margin:0;">${escapeHtml(closetRes.error || "Add ready tops and bottoms to unlock styles.")}</p></div>`;
+
+        await loadGaps();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function loadGaps() {
+      const style = $("gap-style").value || "casual";
+      const data = await apiFetch(`/wardrobe/gaps?style=${encodeURIComponent(style)}`).then((r) => r.json());
+      const reminders = data.wash_or_ready_reminders || [];
+      const sug = data.shopping_suggestions || [];
+
+      $("gaps-output").innerHTML = `
+        ${reminders.map((r) => `<div class="notice-bar"><span><strong>Laundry Reminder:</strong> ${escapeHtml(r.message)}</span></div>`).join("")}
+        ${sug.length ? `<div class="dna-stack">${sug.map((s) => `
+          <article class="dna-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-family:var(--font-display);font-size:1.25rem;text-transform:capitalize;">${escapeHtml(s.suggestion)}</strong>
+              <span class="badge ${s.priority === "high" ? "badge-danger" : "badge-accent"}">${escapeHtml(s.priority)}</span>
+            </div>
+            <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">${escapeHtml(s.reason)}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${s.recommended_fit ? `<span class="badge badge-ink">${escapeHtml(s.recommended_fit)}</span>` : ""}
+              ${(s.recommended_colors || []).map((c) => `<span class="badge"><span class="swatch" style="background:${swatchHex(c)}"></span>${escapeHtml(c)}</span>`).join("")}
+            </div>
+          </article>
+        `).join("")}</div>` : `<div class="empty-state"><p style="margin:0;">${escapeHtml(data.summary || "Your wardrobe covers all core staples.")}</p></div>`}
+      `;
+    }
+
+    $("btn-check-gaps").addEventListener("click", () => loadGaps().catch((e) => showToast(e.message, "error")));
+
+    // Init
+    populateStyleSelects();
+    Promise.all([loadBodyProfile(), loadWardrobe()]).catch((e) => showToast(e.message, "error"));
+  </script>
+</body>
+</html>
