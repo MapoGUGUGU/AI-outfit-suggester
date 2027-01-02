@@ -24,7 +24,7 @@ AI Wardrobe, Body Proportion Lab & Interactive Fitting Room built with **FastAPI
    git clone https://github.com/Hecccccy/PROJECT_AI_WARDROBE.git
    cd PROJECT_AI_WARDROBE
    ```
-2. Create and activate a virtual environment (Python 3.12 recommended):
+2. Create and activate a virtual environment (Python 3.11 or newer is required):
    ```bash
    python -m venv .venv
    # Windows (PowerShell):
@@ -32,17 +32,17 @@ AI Wardrobe, Body Proportion Lab & Interactive Fitting Room built with **FastAPI
    # macOS / Linux:
    source .venv/bin/activate
    ```
-3. Install dependencies:
+4. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
-4. *(Optional — Recommended for best clothing scan accuracy)* Deploy the Modal `L4` hybrid scanner using your own Modal account:
+5. *(Optional — Recommended for best clothing scan accuracy)* Deploy the Modal `L4` hybrid scanner using your own Modal account:
    ```bash
    modal setup
    modal deploy modal_clothing_scanner.py
    ```
    Set `CLOTHING_SCANNER_BACKEND=auto` (default), `modal`, or `local` if needed. Never commit `~/.modal.toml` or `.env` files.
-5. Start the FastAPI server (MediaPipe `pose_landmarker.task` downloads automatically into `models/` on first body scan):
+6. Start the FastAPI server (MediaPipe `pose_landmarker.task` downloads automatically into `models/` on first body scan):
    ```bash
    uvicorn main:app --reload
    ```
